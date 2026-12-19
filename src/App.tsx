@@ -9,9 +9,12 @@ import {
   BookA,
   Moon,
   Sun,
+  Share2,
+  Check,
 } from 'lucide-react';
 import type { BibleBookMeta, BiblePerson, TabId } from './types';
 import { parseScriptureRef } from './data/referenceParser';
+import { LandingPage } from './components/LandingPage';
 import { BibleReader } from './components/BibleReader';
 import { TimelineView } from './components/TimelineView';
 import { MapsView } from './components/MapsView';
@@ -33,12 +36,14 @@ const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.Rea
 
 export default function App() {
   const [books, setBooks] = useState<BibleBookMeta[]>([]);
-  const [activeTab, setActiveTab] = useState<TabId>('bible');
+  // Start on the Cover / Landing Page (and also whenever someone opens a shared #home link)
+  const [activeTab, setActiveTab] = useState<TabId>('home');
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     return localStorage.getItem('sb_dark') === '1';
   });
+  const [shareCopied, setShareCopied] = useState(false);
 
-  // Bible Reader state (default to Acts 4 so user sees NIV-style notes + clickable People right away!)
+  // Bible Reader state
   const [bookId, setBookId] = useState<string>(() => localStorage.getItem('sb_book') || 'ACT');
   const [chapter, setChapter] = useState<number>(() => {
     const saved = localStorage.getItem('sb_chapter');
@@ -58,11 +63,52 @@ export default function App() {
   }, [darkMode]);
 
   useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#home' || window.location.hash === '') {
+        setActiveTab('home');
+      }
+    };
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+
+  useEffect(() => {
     fetch('./data/bible/books.json')
       .then((r) => r.json())
       .then((data: BibleBookMeta[]) => setBooks(data))
       .catch((err) => console.error('Failed to load books index', err));
   }, []);
+
+  const handleShareApp = async () => {
+    const landingUrl = `${window.location.origin}${window.location.pathname}#home`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Study Bible',
+          text: 'Interactive Study Bible (BSB) with synchronized timelines, biblical maps, clickable people profiles, Gospel harmony, archaeology, and Bible dictionary.',
+          url: landingUrl,
+        });
+        return;
+      } catch {
+        // User cancelled or share unsupported — fall through to clipboard copy
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(landingUrl);
+      setShareCopied(true);
+      setTimeout(() => setShareCopied(false), 2200);
+    } catch {
+      window.prompt('Copy Study Bible link:', landingUrl);
+    }
+  };
+
+  const handleEnterApp = (tab: TabId = 'bible') => {
+    setActiveTab(tab);
+    if (window.location.hash === '#home') {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const handleNavigateBible = (nextBookId: string, nextChapter: number, verse?: number) => {
     setBookId(nextBookId);
@@ -103,10 +149,11 @@ export default function App() {
     <div className="min-h-screen bg-[var(--cream-bg)] text-[var(--ink)] transition-colors">
       {/* Top App Header */}
       <header className="sticky top-0 z-30 h-14 bg-[#1B2A4A] text-white shadow-md border-b border-[#B5892D]/30">
-        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto h-full px-3 sm:px-6 flex items-center justify-between gap-2">
           <button
-            onClick={() => setActiveTab('bible')}
+            onClick={() => setActiveTab('home')}
             className="flex items-center gap-2.5 text-left cursor-pointer shrink-0"
+            title="Return to Study Bible Cover Page"
           >
             <div className="w-8 h-8 rounded-lg bg-[#B5892D] flex items-center justify-center shadow-sm">
               <BookOpen className="w-4 h-4 text-white" />
@@ -122,7 +169,7 @@ export default function App() {
           </button>
 
           {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               return (
@@ -142,20 +189,48 @@ export default function App() {
             })}
           </nav>
 
-          {/* Dark Mode Toggle */}
-          <button
-            onClick={() => setDarkMode((d) => !d)}
-            className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
-            aria-label="Toggle dark mode"
-            title={darkMode ? 'Switch to Warm Cream Paper' : 'Switch to Dark Mode'}
-          >
-            {darkMode ? <Sun className="w-4 h-4 text-[#F5D68E]" /> : <Moon className="w-4 h-4" />}
-          </button>
+          {/* Right Utility Controls: Share App + Dark Mode */}
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleShareApp}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold transition-colors cursor-pointer"
+              title="Share Study Bible landing page link"
+            >
+              {shareCopied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-emerald-300" />
+                  <span className="hidden sm:inline">Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-3.5 h-3.5 text-[#F5D68E]" />
+                  <span className="hidden sm:inline">Share</span>
+                </>
+              )}
+            </button>
+
+            <button
+              onClick={() => setDarkMode((d) => !d)}
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
+              aria-label="Toggle dark mode"
+              title={darkMode ? 'Switch to Warm Cream Paper' : 'Switch to Dark Mode'}
+            >
+              {darkMode ? <Sun className="w-4 h-4 text-[#F5D68E]" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
         </div>
       </header>
 
       {/* Active View */}
       <main className="pt-2">
+        {activeTab === 'home' && (
+          <LandingPage
+            onEnterApp={handleEnterApp}
+            onShareApp={handleShareApp}
+            shareCopied={shareCopied}
+          />
+        )}
+
         {activeTab === 'bible' && books.length > 0 && (
           <BibleReader
             books={books}
@@ -213,8 +288,15 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile Bottom Tab Navigation (Installable PWA Feel) */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1B2A4A] text-white border-t border-[#B5892D]/30 px-1 py-1.5 flex items-center justify-around shadow-2xl">
+      {/* Subtle App Footnote on inner tabs */}
+      {activeTab !== 'home' && (
+        <footer className="hidden lg:block max-w-7xl mx-auto px-6 pb-8 pt-2 text-center text-[11px] text-[var(--ink-muted)]">
+          Study Bible • Compiled by Joseph • For personal, non-commercial study only.
+        </footer>
+      )}
+
+      {/* Mobile / Tablet Bottom Tab Navigation */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1B2A4A] text-white border-t border-[#B5892D]/30 px-1 py-1.5 flex items-center justify-around shadow-2xl">
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           return (

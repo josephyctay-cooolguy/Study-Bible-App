@@ -12,10 +12,10 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.svg'],
       manifest: {
-        name: 'Cornerstone Study Bible (BSB)',
+        name: 'Study Bible',
         short_name: 'Study Bible',
         description:
-          'Interactive Berean Standard Study Bible with chronological timelines, maps, clickable people, Gospel harmony, archaeology, dictionary, and NIV/NKJV verse links.',
+          'Interactive Study Bible (BSB) with synchronized timelines, maps, clickable people, Gospel harmony, archaeology, dictionary, and NIV/NKJV verse links.',
         theme_color: '#1B2A4A',
         background_color: '#FAF6EE',
         display: 'standalone',

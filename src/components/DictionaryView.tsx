@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Search, BookA, X } from 'lucide-react';
 import type { DictionaryEntry } from '../types';
+import { fuzzyScore } from '../utils/fuzzySearch';
 
 interface DictionaryViewProps {
   initialQuery?: string;
@@ -48,23 +49,17 @@ export const DictionaryView: React.FC<DictionaryViewProps> = ({
   }, []);
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = query.trim();
     if (!q) {
       return entries.filter((e) => e.w.toUpperCase().startsWith(letter)).slice(0, 80);
     }
-    // Prioritize exact & prefix matches before substring matches
-    const exact: DictionaryEntry[] = [];
-    const prefix: DictionaryEntry[] = [];
-    const contains: DictionaryEntry[] = [];
+    const scored: { entry: DictionaryEntry; score: number }[] = [];
     for (const e of entries) {
-      const lw = e.w.toLowerCase();
-      if (lw === q) exact.push(e);
-      else if (lw.startsWith(q)) prefix.push(e);
-      else if (lw.includes(q) || e.d.toLowerCase().includes(q)) {
-        if (contains.length < 40) contains.push(e);
-      }
+      const sc = fuzzyScore(q, e.w, e.d);
+      if (sc > 0) scored.push({ entry: e, score: sc });
     }
-    return [...exact, ...prefix, ...contains].slice(0, 60);
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 60).map((s) => s.entry);
   }, [entries, query, letter]);
 
   return (

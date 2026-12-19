@@ -29,6 +29,8 @@ import { getBibleGatewayUrl } from '../data/referenceParser';
 import { BOOK_INTROS } from '../data/bookIntros';
 import { getNotesForChapter } from '../data/studyNotes';
 import { PEOPLE_BY_ID, PERSON_NAME_INDEX } from '../data/people';
+import { BibleSearchModal } from './BibleSearchModal';
+import { fuzzyScore } from '../utils/fuzzySearch';
 
 interface BibleReaderProps {
   books: BibleBookMeta[];
@@ -79,6 +81,8 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerTestament, setPickerTestament] = useState<'OT' | 'NT'>('NT');
   const [pickerBookId, setPickerBookId] = useState<string | null>(null);
+  const [pickerQuery, setPickerQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [showIntro, setShowIntro] = useState(false);
   const [highlightPeople, setHighlightPeople] = useState(true);
   const [fontSize, setFontSize] = useState<number>(() => {
@@ -274,6 +278,7 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
             onClick={() => {
               setPickerTestament(currentBookMeta?.testament || 'NT');
               setPickerBookId(null);
+              setPickerQuery('');
               setPickerOpen(true);
             }}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#1B2A4A] text-white font-semibold text-sm shadow-sm hover:bg-[#2A3F6B] transition-colors cursor-pointer"
@@ -291,6 +296,15 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
             aria-label="Next chapter"
           >
             <ChevronRight className="w-4 h-4" />
+          </button>
+
+          <button
+            onClick={() => setSearchOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-[#B5892D]/60 bg-[var(--cream-card)] hover:bg-[var(--gold-soft)] text-xs font-semibold text-[var(--ink)] cursor-pointer"
+            title="Search verse, phrase, or jump to Book Chapter:Verse"
+          >
+            <Search className="w-3.5 h-3.5 text-[#B5892D]" />
+            <span className="hidden sm:inline">Search / Jump</span>
           </button>
         </div>
 
@@ -815,25 +829,44 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
 
             {!pickerBookId ? (
               <>
-                <div className="flex border-b border-[var(--border-warm)] bg-[var(--cream-soft)]">
-                  {(['OT', 'NT'] as const).map((t) => (
-                    <button
-                      key={t}
-                      onClick={() => setPickerTestament(t)}
-                      className={`flex-1 py-2.5 text-sm font-bold transition-colors cursor-pointer ${
-                        pickerTestament === t
-                          ? 'bg-[var(--cream-card)] text-[#1B2A4A] dark:text-[#F5D68E] border-b-2 border-[#B5892D]'
-                          : 'text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {t === 'OT' ? 'Old Testament (39)' : 'New Testament (27)'}
-                    </button>
-                  ))}
+                <div className="p-3 border-b border-[var(--border-warm)] bg-[var(--cream-card)]">
+                  <div className="relative">
+                    <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--ink-muted)]" />
+                    <input
+                      type="text"
+                      value={pickerQuery}
+                      onChange={(e) => setPickerQuery(e.target.value)}
+                      placeholder="Filter book by name (e.g. Gen, Psalms, Matt, Rom)..."
+                      className="w-full pl-9 pr-3 py-2 rounded-xl bg-[var(--cream-soft)] border border-[var(--border-warm)] text-sm focus:outline-none focus:border-[#B5892D]"
+                    />
+                  </div>
                 </div>
+                {!pickerQuery.trim() && (
+                  <div className="flex border-b border-[var(--border-warm)] bg-[var(--cream-soft)]">
+                    {(['OT', 'NT'] as const).map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => setPickerTestament(t)}
+                        className={`flex-1 py-2.5 text-sm font-bold transition-colors cursor-pointer ${
+                          pickerTestament === t
+                            ? 'bg-[var(--cream-card)] text-[#1B2A4A] dark:text-[#F5D68E] border-b-2 border-[#B5892D]'
+                            : 'text-[var(--ink-muted)]'
+                        }`}
+                      >
+                        {t === 'OT' ? 'Old Testament (39)' : 'New Testament (27)'}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <div className="p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {books
-                    .filter((b) => b.testament === pickerTestament)
-                    .map((b) => (
+                  {(pickerQuery.trim()
+                    ? books
+                        .map((b) => ({ b, sc: fuzzyScore(pickerQuery, b.name, b.id) }))
+                        .filter((x) => x.sc > 0)
+                        .sort((a, b) => b.sc - a.sc)
+                        .map((x) => x.b)
+                    : books.filter((b) => b.testament === pickerTestament)
+                  ).map((b) => (
                       <button
                         key={b.id}
                         onClick={() => setPickerBookId(b.id)}
@@ -883,6 +916,15 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
           </div>
         </div>
       )}
+
+      {/* Quick Jump & Forgiving Bible Phrase Search Modal */}
+      <BibleSearchModal
+        open={searchOpen}
+        books={books}
+        currentBookId={bookId}
+        onClose={() => setSearchOpen(false)}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 };

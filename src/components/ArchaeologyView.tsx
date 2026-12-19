@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Landmark, ScrollText, BookOpen, Search } from 'lucide-react';
 import { ARCHAEOLOGY_ITEMS } from '../data/archaeology';
+import { fuzzyScore } from '../utils/fuzzySearch';
 
 interface ArchaeologyViewProps {
   onJumpToScripture: (ref: string) => void;
@@ -11,17 +12,23 @@ export const ArchaeologyView: React.FC<ArchaeologyViewProps> = ({ onJumpToScript
   const [query, setQuery] = useState('');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return ARCHAEOLOGY_ITEMS.filter((item) => {
-      if (filter !== 'all' && item.type !== filter) return false;
-      if (!q) return true;
-      return (
-        item.title.toLowerCase().includes(q) ||
-        item.originOrLocation.toLowerCase().includes(q) ||
-        item.description.toLowerCase().includes(q) ||
-        item.significance.toLowerCase().includes(q)
-      );
-    });
+    const q = query.trim();
+    const base = ARCHAEOLOGY_ITEMS.filter(
+      (item) => filter === 'all' || item.type === filter
+    );
+    if (!q) return base;
+    return base
+      .map((item) => ({
+        item,
+        score: fuzzyScore(
+          q,
+          item.title,
+          `${item.originOrLocation} ${item.date} ${item.description} ${item.significance} ${item.relatingScripture.join(' ')}`
+        ),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
   }, [filter, query]);
 
   return (

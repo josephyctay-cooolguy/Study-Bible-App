@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Search, Clock, Calendar } from 'lucide-react';
 import { BIBLE_PEOPLE } from '../data/people';
 import type { BiblePerson, PersonCategory } from '../types';
+import { fuzzyScore } from '../utils/fuzzySearch';
 
 interface PeopleViewProps {
   onSelectPerson: (person: BiblePerson) => void;
@@ -32,18 +33,21 @@ export const PeopleView: React.FC<PeopleViewProps> = ({
   const [category, setCategory] = useState<'ALL' | PersonCategory>('ALL');
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return BIBLE_PEOPLE.filter((p) => {
-      if (category !== 'ALL' && p.category !== category) return false;
-      if (!q) return true;
-      return (
-        p.name.toLowerCase().includes(q) ||
-        p.role.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q) ||
-        p.era.toLowerCase().includes(q) ||
-        (p.aliases && p.aliases.some((a) => a.toLowerCase().includes(q)))
-      );
-    });
+    const q = query.trim();
+    const base = BIBLE_PEOPLE.filter((p) => category === 'ALL' || p.category === category);
+    if (!q) return base;
+    return base
+      .map((p) => ({
+        person: p,
+        score: fuzzyScore(
+          q,
+          `${p.name} ${(p.aliases || []).join(' ')}`,
+          `${p.role} ${p.era} ${p.kingdom || ''} ${p.summary} ${p.historicalContext}`
+        ),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.person);
   }, [query, category]);
 
   return (

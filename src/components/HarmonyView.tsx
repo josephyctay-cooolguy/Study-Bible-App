@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Search, MapPin } from 'lucide-react';
 import { HARMONY_OF_THE_GOSPELS } from '../data/harmony';
+import { fuzzyScore } from '../utils/fuzzySearch';
 
 interface HarmonyViewProps {
   onJumpToScripture: (ref: string) => void;
@@ -20,16 +21,19 @@ export const HarmonyView: React.FC<HarmonyViewProps> = ({
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return HARMONY_OF_THE_GOSPELS.filter((h) => {
-      if (activeSection !== 'ALL' && h.section !== activeSection) return false;
-      if (!q) return true;
-      return (
-        h.event.toLowerCase().includes(q) ||
-        h.location.toLowerCase().includes(q) ||
-        h.date.toLowerCase().includes(q)
-      );
-    });
+    const q = query.trim();
+    const base = HARMONY_OF_THE_GOSPELS.filter(
+      (h) => activeSection === 'ALL' || h.section === activeSection
+    );
+    if (!q) return base;
+    return base
+      .map((h) => ({
+        item: h,
+        score: fuzzyScore(q, h.event, `${h.location} ${h.date} ${h.section}`),
+      }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((x) => x.item);
   }, [query, activeSection]);
 
   return (
