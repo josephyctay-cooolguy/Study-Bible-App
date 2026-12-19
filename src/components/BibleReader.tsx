@@ -17,6 +17,7 @@ import {
   Highlighter,
   ChevronDown,
   X,
+  NotebookPen,
 } from 'lucide-react';
 import type {
   BibleBookData,
@@ -105,6 +106,17 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
       return [];
     }
   });
+  const [personalNotes, setPersonalNotes] = useState<
+    Record<string, { key: string; ref: string; note: string; updatedAt: string }>
+  >(() => {
+    try {
+      return JSON.parse(localStorage.getItem('sb_personal_notes') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [editingNoteVerse, setEditingNoteVerse] = useState<number | null>(null);
+  const [noteDraft, setNoteDraft] = useState('');
 
   const currentBookMeta = useMemo(
     () => books.find((b) => b.id === bookId) || books[0],
@@ -215,6 +227,21 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
     navigator.clipboard?.writeText(`"${text}" — ${label}`);
     setCopiedVerse(vNum);
     setTimeout(() => setCopiedVerse(null), 1500);
+  };
+
+  const savePersonalNote = (vNum: number) => {
+    const key = `${bookId}.${chapter}.${vNum}`;
+    const ref = `${bookId} ${chapter}:${vNum}`;
+    const trimmed = noteDraft.trim();
+    const next = { ...personalNotes };
+    if (!trimmed) {
+      delete next[key];
+    } else {
+      next[key] = { key, ref, note: trimmed, updatedAt: new Date().toISOString() };
+    }
+    setPersonalNotes(next);
+    localStorage.setItem('sb_personal_notes', JSON.stringify(next));
+    setEditingNoteVerse(null);
   };
 
   const renderVerseText = (text: string) => {
@@ -535,11 +562,17 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
                       <span>{renderVerseText(verse.t)}</span>
                       {hasNotes && (
                         <span
-                          className="inline-flex items-center ml-1.5 px-1.5 py-0.5 rounded-full font-sans text-[10px] font-bold bg-[#1B2A4A]/10 dark:bg-[#D4A843]/20 text-[#1B2A4A] dark:text-[#F5D68E] align-middle"
-                          title="Study Note available"
+                          className="inline-block ml-1.5 text-[#B5892D] text-[11px] font-sans align-middle select-none"
+                          title="Study Note available in side panel"
                         >
-                          Note
+                          ◆
                         </span>
+                      )}
+                      {personalNotes[vKey] && (
+                        <NotebookPen
+                          className="inline w-3.5 h-3.5 ml-1 text-[#1B2A4A] dark:text-[#93B4E8] align-middle"
+                          aria-label="Has personal note"
+                        />
                       )}
                       {isBookmarked && (
                         <Bookmark className="inline w-3.5 h-3.5 ml-1 text-[#B5892D] fill-[#B5892D] align-middle" />
@@ -582,6 +615,24 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
                               {isBookmarked ? 'Saved' : 'Save'}
                             </button>
                             <button
+                              onClick={() => {
+                                if (editingNoteVerse === verse.v) {
+                                  setEditingNoteVerse(null);
+                                } else {
+                                  setNoteDraft(personalNotes[vKey]?.note || '');
+                                  setEditingNoteVerse(verse.v);
+                                }
+                              }}
+                              className={`inline-flex items-center gap-1 px-2 py-1 rounded-lg border cursor-pointer ${
+                                personalNotes[vKey]
+                                  ? 'bg-[#1B2A4A] text-white border-[#1B2A4A]'
+                                  : 'bg-[var(--cream-card)] border-[var(--border-warm)]'
+                              }`}
+                            >
+                              <NotebookPen className="w-3 h-3" />
+                              {personalNotes[vKey] ? 'Edit Note' : 'My Note'}
+                            </button>
+                            <button
                               onClick={() => copyVerse(verse.v, verse.t)}
                               className="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[var(--border-warm)] bg-[var(--cream-card)] cursor-pointer"
                             >
@@ -597,6 +648,33 @@ export const BibleReader: React.FC<BibleReaderProps> = ({
                             </button>
                           </div>
                         </div>
+
+                        {/* Personal Note Editor */}
+                        {editingNoteVerse === verse.v && (
+                          <div className="p-2.5 rounded-xl bg-[var(--cream-card)] border border-[var(--border-warm)] space-y-2">
+                            <textarea
+                              rows={3}
+                              value={noteDraft}
+                              onChange={(e) => setNoteDraft(e.target.value)}
+                              placeholder="Write your personal study note or reflection for this verse..."
+                              className="w-full text-xs p-2 rounded-lg bg-[var(--cream-soft)] border border-[var(--border-warm)] focus:outline-none focus:border-[#B5892D]"
+                            />
+                            <div className="flex justify-end gap-2">
+                              <button
+                                onClick={() => setEditingNoteVerse(null)}
+                                className="px-2.5 py-1 rounded-lg text-xs text-[var(--ink-muted)] hover:bg-[var(--cream-soft)] cursor-pointer"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                onClick={() => savePersonalNote(verse.v)}
+                                className="px-3 py-1 rounded-lg bg-[#B5892D] text-white text-xs font-bold hover:bg-[#9C7423] cursor-pointer"
+                              >
+                                Save Note
+                              </button>
+                            </div>
+                          </div>
+                        )}
 
                         {/* Highlight Swatches */}
                         <div className="flex items-center gap-2">

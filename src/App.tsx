@@ -2,11 +2,9 @@ import React, { useEffect, useState } from 'react';
 import {
   BookOpen,
   Clock,
-  Map as MapIcon,
-  Users,
-  Table2,
-  Landmark,
-  BookA,
+  Search,
+  Compass,
+  Bookmark,
   Moon,
   Sun,
   Share2,
@@ -17,27 +15,26 @@ import { parseScriptureRef } from './data/referenceParser';
 import { LandingPage } from './components/LandingPage';
 import { BibleReader } from './components/BibleReader';
 import { TimelineView } from './components/TimelineView';
-import { MapsView } from './components/MapsView';
-import { PeopleView } from './components/PeopleView';
-import { HarmonyView } from './components/HarmonyView';
-import { ArchaeologyView } from './components/ArchaeologyView';
-import { DictionaryView } from './components/DictionaryView';
+import { SearchView } from './components/SearchView';
+import { ExploreView, type ExploreSubTab } from './components/ExploreView';
+import { SavedView } from './components/SavedView';
 import { PersonModal } from './components/PersonModal';
 
-const NAV_ITEMS: { id: TabId; label: string; shortLabel: string; icon: React.ReactNode }[] = [
-  { id: 'bible', label: 'Read Bible', shortLabel: 'Bible', icon: <BookOpen className="w-4 h-4" /> },
-  { id: 'timeline', label: 'Timeline', shortLabel: 'Timeline', icon: <Clock className="w-4 h-4" /> },
-  { id: 'maps', label: 'Maps', shortLabel: 'Maps', icon: <MapIcon className="w-4 h-4" /> },
-  { id: 'people', label: 'People', shortLabel: 'People', icon: <Users className="w-4 h-4" /> },
-  { id: 'harmony', label: 'Gospels', shortLabel: 'Harmony', icon: <Table2 className="w-4 h-4" /> },
-  { id: 'archaeology', label: 'Artifacts', shortLabel: 'History', icon: <Landmark className="w-4 h-4" /> },
-  { id: 'dictionary', label: 'Dictionary', shortLabel: 'Dict', icon: <BookA className="w-4 h-4" /> },
+type PrimaryTab = 'home' | 'bible' | 'timeline' | 'search' | 'explore' | 'saved';
+
+const NAV_ITEMS: { id: Exclude<PrimaryTab, 'home'>; label: string; icon: React.ReactNode }[] = [
+  { id: 'bible', label: 'Read', icon: <BookOpen className="w-4 h-4" /> },
+  { id: 'timeline', label: 'Timeline', icon: <Clock className="w-4 h-4" /> },
+  { id: 'search', label: 'Search', icon: <Search className="w-4 h-4" /> },
+  { id: 'explore', label: 'Explore', icon: <Compass className="w-4 h-4" /> },
+  { id: 'saved', label: 'Saved', icon: <Bookmark className="w-4 h-4" /> },
 ];
 
 export default function App() {
   const [books, setBooks] = useState<BibleBookMeta[]>([]);
-  // Start on the Cover / Landing Page (and also whenever someone opens a shared #home link)
-  const [activeTab, setActiveTab] = useState<TabId>('home');
+  // Start on the Cover / Landing Page (and whenever someone opens a shared #home link)
+  const [activeTab, setActiveTab] = useState<PrimaryTab>('home');
+  const [exploreSubTab, setExploreSubTab] = useState<ExploreSubTab>('maps');
   const [darkMode, setDarkMode] = useState<boolean>(() => {
     return localStorage.getItem('sb_dark') === '1';
   });
@@ -90,7 +87,7 @@ export default function App() {
         });
         return;
       } catch {
-        // User cancelled or share unsupported — fall through to clipboard copy
+        // Fall back to clipboard
       }
     }
     try {
@@ -103,7 +100,18 @@ export default function App() {
   };
 
   const handleEnterApp = (tab: TabId = 'bible') => {
-    setActiveTab(tab);
+    if (
+      tab === 'maps' ||
+      tab === 'people' ||
+      tab === 'harmony' ||
+      tab === 'archaeology' ||
+      tab === 'dictionary'
+    ) {
+      setExploreSubTab(tab);
+      setActiveTab('explore');
+    } else {
+      setActiveTab(tab as PrimaryTab);
+    }
     if (window.location.hash === '#home') {
       window.history.replaceState(null, '', window.location.pathname);
     }
@@ -135,13 +143,15 @@ export default function App() {
 
   const handleJumpToMap = (placeId: string) => {
     setMapFocusPlaceId(placeId);
-    setActiveTab('maps');
+    setExploreSubTab('maps');
+    setActiveTab('explore');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleLookupWord = (word: string) => {
     setDictQuery(word);
-    setActiveTab('dictionary');
+    setExploreSubTab('dictionary');
+    setActiveTab('explore');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -168,15 +178,15 @@ export default function App() {
             </div>
           </button>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop 5-Tab Navigation */}
+          <nav className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               return (
                 <button
                   key={item.id}
                   onClick={() => setActiveTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#B5892D] text-white shadow-sm'
                       : 'text-slate-200 hover:bg-white/10'
@@ -255,60 +265,57 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'maps' && (
-          <MapsView
-            focusPlaceId={mapFocusPlaceId}
+        {activeTab === 'search' && (
+          <SearchView
+            books={books}
+            currentBookId={bookId}
+            onNavigateBible={handleNavigateBible}
             onJumpToScripture={handleJumpToScripture}
+            onSelectPerson={setSelectedPerson}
+            onLookupWord={handleLookupWord}
           />
         )}
 
-        {activeTab === 'people' && (
-          <PeopleView
+        {activeTab === 'explore' && (
+          <ExploreView
+            subTab={exploreSubTab}
+            onChangeSubTab={setExploreSubTab}
+            mapFocusPlaceId={mapFocusPlaceId}
+            dictQuery={dictQuery}
+            onClearDictQuery={() => setDictQuery(undefined)}
             onSelectPerson={setSelectedPerson}
+            onJumpToScripture={handleJumpToScripture}
+            onJumpToMap={handleJumpToMap}
             onJumpToTimeline={handleJumpToTimeline}
           />
         )}
 
-        {activeTab === 'harmony' && (
-          <HarmonyView
-            onJumpToScripture={handleJumpToScripture}
-            onJumpToMap={handleJumpToMap}
-          />
-        )}
-
-        {activeTab === 'archaeology' && (
-          <ArchaeologyView onJumpToScripture={handleJumpToScripture} />
-        )}
-
-        {activeTab === 'dictionary' && (
-          <DictionaryView
-            initialQuery={dictQuery}
-            onClearInitialQuery={() => setDictQuery(undefined)}
-          />
+        {activeTab === 'saved' && (
+          <SavedView onJumpToScripture={handleJumpToScripture} />
         )}
       </main>
 
       {/* Subtle App Footnote on inner tabs */}
       {activeTab !== 'home' && (
-        <footer className="hidden lg:block max-w-7xl mx-auto px-6 pb-8 pt-2 text-center text-[11px] text-[var(--ink-muted)]">
+        <footer className="hidden md:block max-w-7xl mx-auto px-6 pb-8 pt-2 text-center text-[11px] text-[var(--ink-muted)]">
           Study Bible • Compiled by Joseph • For personal, non-commercial study only.
         </footer>
       )}
 
-      {/* Mobile / Tablet Bottom Tab Navigation */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1B2A4A] text-white border-t border-[#B5892D]/30 px-1 py-1.5 flex items-center justify-around shadow-2xl">
+      {/* Clean 5-Tab Mobile Bottom Bar */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-[#1B2A4A] text-white border-t border-[#B5892D]/30 px-2 py-1.5 flex items-center justify-around shadow-2xl">
         {NAV_ITEMS.map((item) => {
           const active = activeTab === item.id;
           return (
             <button
               key={item.id}
               onClick={() => setActiveTab(item.id)}
-              className={`flex flex-col items-center justify-center gap-0.5 px-1.5 py-1 rounded-lg min-w-[44px] transition-colors cursor-pointer ${
-                active ? 'text-[#F5D68E] bg-white/10' : 'text-slate-300'
+              className={`flex flex-col items-center justify-center gap-0.5 px-3 py-1.5 rounded-xl min-w-[56px] transition-colors cursor-pointer ${
+                active ? 'text-[#F5D68E] bg-white/12' : 'text-slate-300'
               }`}
             >
               {item.icon}
-              <span className="text-[10px] font-semibold leading-none">{item.shortLabel}</span>
+              <span className="text-[11px] font-semibold leading-none">{item.label}</span>
             </button>
           );
         })}
