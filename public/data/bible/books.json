@@ -1,0 +1,530 @@
+[
+  {
+    "id": "GEN",
+    "name": "Genesis",
+    "commonName": "Genesis",
+    "order": 1,
+    "chapters": 50,
+    "testament": "OT"
+  },
+  {
+    "id": "EXO",
+    "name": "Exodus",
+    "commonName": "Exodus",
+    "order": 2,
+    "chapters": 40,
+    "testament": "OT"
+  },
+  {
+    "id": "LEV",
+    "name": "Leviticus",
+    "commonName": "Leviticus",
+    "order": 3,
+    "chapters": 27,
+    "testament": "OT"
+  },
+  {
+    "id": "NUM",
+    "name": "Numbers",
+    "commonName": "Numbers",
+    "order": 4,
+    "chapters": 36,
+    "testament": "OT"
+  },
+  {
+    "id": "DEU",
+    "name": "Deuteronomy",
+    "commonName": "Deuteronomy",
+    "order": 5,
+    "chapters": 34,
+    "testament": "OT"
+  },
+  {
+    "id": "JOS",
+    "name": "Joshua",
+    "commonName": "Joshua",
+    "order": 6,
+    "chapters": 24,
+    "testament": "OT"
+  },
+  {
+    "id": "JDG",
+    "name": "Judges",
+    "commonName": "Judges",
+    "order": 7,
+    "chapters": 21,
+    "testament": "OT"
+  },
+  {
+    "id": "RUT",
+    "name": "Ruth",
+    "commonName": "Ruth",
+    "order": 8,
+    "chapters": 4,
+    "testament": "OT"
+  },
+  {
+    "id": "1SA",
+    "name": "1 Samuel",
+    "commonName": "1 Samuel",
+    "order": 9,
+    "chapters": 31,
+    "testament": "OT"
+  },
+  {
+    "id": "2SA",
+    "name": "2 Samuel",
+    "commonName": "2 Samuel",
+    "order": 10,
+    "chapters": 24,
+    "testament": "OT"
+  },
+  {
+    "id": "1KI",
+    "name": "1 Kings",
+    "commonName": "1 Kings",
+    "order": 11,
+    "chapters": 22,
+    "testament": "OT"
+  },
+  {
+    "id": "2KI",
+    "name": "2 Kings",
+    "commonName": "2 Kings",
+    "order": 12,
+    "chapters": 25,
+    "testament": "OT"
+  },
+  {
+    "id": "1CH",
+    "name": "1 Chronicles",
+    "commonName": "1 Chronicles",
+    "order": 13,
+    "chapters": 29,
+    "testament": "OT"
+  },
+  {
+    "id": "2CH",
+    "name": "2 Chronicles",
+    "commonName": "2 Chronicles",
+    "order": 14,
+    "chapters": 36,
+    "testament": "OT"
+  },
+  {
+    "id": "EZR",
+    "name": "Ezra",
+    "commonName": "Ezra",
+    "order": 15,
+    "chapters": 10,
+    "testament": "OT"
+  },
+  {
+    "id": "NEH",
+    "name": "Nehemiah",
+    "commonName": "Nehemiah",
+    "order": 16,
+    "chapters": 13,
+    "testament": "OT"
+  },
+  {
+    "id": "EST",
+    "name": "Esther",
+    "commonName": "Esther",
+    "order": 17,
+    "chapters": 10,
+    "testament": "OT"
+  },
+  {
+    "id": "JOB",
+    "name": "Job",
+    "commonName": "Job",
+    "order": 18,
+    "chapters": 42,
+    "testament": "OT"
+  },
+  {
+    "id": "PSA",
+    "name": "Psalm",
+    "commonName": "Psalms",
+    "order": 19,
+    "chapters": 150,
+    "testament": "OT"
+  },
+  {
+    "id": "PRO",
+    "name": "Proverbs",
+    "commonName": "Proverbs",
+    "order": 20,
+    "chapters": 31,
+    "testament": "OT"
+  },
+  {
+    "id": "ECC",
+    "name": "Ecclesiastes",
+    "commonName": "Ecclesiastes",
+    "order": 21,
+    "chapters": 12,
+    "testament": "OT"
+  },
+  {
+    "id": "SNG",
+    "name": "Song of Solomon",
+    "commonName": "Song of Solomon",
+    "order": 22,
+    "chapters": 8,
+    "testament": "OT"
+  },
+  {
+    "id": "ISA",
+    "name": "Isaiah",
+    "commonName": "Isaiah",
+    "order": 23,
+    "chapters": 66,
+    "testament": "OT"
+  },
+  {
+    "id": "JER",
+    "name": "Jeremiah",
+    "commonName": "Jeremiah",
+    "order": 24,
+    "chapters": 52,
+    "testament": "OT"
+  },
+  {
+    "id": "LAM",
+    "name": "Lamentations",
+    "commonName": "Lamentations",
+    "order": 25,
+    "chapters": 5,
+    "testament": "OT"
+  },
+  {
+    "id": "EZK",
+    "name": "Ezekiel",
+    "commonName": "Ezekiel",
+    "order": 26,
+    "chapters": 48,
+    "testament": "OT"
+  },
+  {
+    "id": "DAN",
+    "name": "Daniel",
+    "commonName": "Daniel",
+    "order": 27,
+    "chapters": 12,
+    "testament": "OT"
+  },
+  {
+    "id": "HOS",
+    "name": "Hosea",
+    "commonName": "Hosea",
+    "order": 28,
+    "chapters": 14,
+    "testament": "OT"
+  },
+  {
+    "id": "JOL",
+    "name": "Joel",
+    "commonName": "Joel",
+    "order": 29,
+    "chapters": 3,
+    "testament": "OT"
+  },
+  {
+    "id": "AMO",
+    "name": "Amos",
+    "commonName": "Amos",
+    "order": 30,
+    "chapters": 9,
+    "testament": "OT"
+  },
+  {
+    "id": "OBA",
+    "name": "Obadiah",
+    "commonName": "Obadiah",
+    "order": 31,
+    "chapters": 1,
+    "testament": "OT"
+  },
+  {
+    "id": "JON",
+    "name": "Jonah",
+    "commonName": "Jonah",
+    "order": 32,
+    "chapters": 4,
+    "testament": "OT"
+  },
+  {
+    "id": "MIC",
+    "name": "Micah",
+    "commonName": "Micah",
+    "order": 33,
+    "chapters": 7,
+    "testament": "OT"
+  },
+  {
+    "id": "NAM",
+    "name": "Nahum",
+    "commonName": "Nahum",
+    "order": 34,
+    "chapters": 3,
+    "testament": "OT"
+  },
+  {
+    "id": "HAB",
+    "name": "Habakkuk",
+    "commonName": "Habakkuk",
+    "order": 35,
+    "chapters": 3,
+    "testament": "OT"
+  },
+  {
+    "id": "ZEP",
+    "name": "Zephaniah",
+    "commonName": "Zephaniah",
+    "order": 36,
+    "chapters": 3,
+    "testament": "OT"
+  },
+  {
+    "id": "HAG",
+    "name": "Haggai",
+    "commonName": "Haggai",
+    "order": 37,
+    "chapters": 2,
+    "testament": "OT"
+  },
+  {
+    "id": "ZEC",
+    "name": "Zechariah",
+    "commonName": "Zechariah",
+    "order": 38,
+    "chapters": 14,
+    "testament": "OT"
+  },
+  {
+    "id": "MAL",
+    "name": "Malachi",
+    "commonName": "Malachi",
+    "order": 39,
+    "chapters": 4,
+    "testament": "OT"
+  },
+  {
+    "id": "MAT",
+    "name": "Matthew",
+    "commonName": "Matthew",
+    "order": 40,
+    "chapters": 28,
+    "testament": "NT"
+  },
+  {
+    "id": "MRK",
+    "name": "Mark",
+    "commonName": "Mark",
+    "order": 41,
+    "chapters": 16,
+    "testament": "NT"
+  },
+  {
+    "id": "LUK",
+    "name": "Luke",
+    "commonName": "Luke",
+    "order": 42,
+    "chapters": 24,
+    "testament": "NT"
+  },
+  {
+    "id": "JHN",
+    "name": "John",
+    "commonName": "John",
+    "order": 43,
+    "chapters": 21,
+    "testament": "NT"
+  },
+  {
+    "id": "ACT",
+    "name": "Acts",
+    "commonName": "Acts",
+    "order": 44,
+    "chapters": 28,
+    "testament": "NT"
+  },
+  {
+    "id": "ROM",
+    "name": "Romans",
+    "commonName": "Romans",
+    "order": 45,
+    "chapters": 16,
+    "testament": "NT"
+  },
+  {
+    "id": "1CO",
+    "name": "1 Corinthians",
+    "commonName": "1 Corinthians",
+    "order": 46,
+    "chapters": 16,
+    "testament": "NT"
+  },
+  {
+    "id": "2CO",
+    "name": "2 Corinthians",
+    "commonName": "2 Corinthians",
+    "order": 47,
+    "chapters": 13,
+    "testament": "NT"
+  },
+  {
+    "id": "GAL",
+    "name": "Galatians",
+    "commonName": "Galatians",
+    "order": 48,
+    "chapters": 6,
+    "testament": "NT"
+  },
+  {
+    "id": "EPH",
+    "name": "Ephesians",
+    "commonName": "Ephesians",
+    "order": 49,
+    "chapters": 6,
+    "testament": "NT"
+  },
+  {
+    "id": "PHP",
+    "name": "Philippians",
+    "commonName": "Philippians",
+    "order": 50,
+    "chapters": 4,
+    "testament": "NT"
+  },
+  {
+    "id": "COL",
+    "name": "Colossians",
+    "commonName": "Colossians",
+    "order": 51,
+    "chapters": 4,
+    "testament": "NT"
+  },
+  {
+    "id": "1TH",
+    "name": "1 Thessalonians",
+    "commonName": "1 Thessalonians",
+    "order": 52,
+    "chapters": 5,
+    "testament": "NT"
+  },
+  {
+    "id": "2TH",
+    "name": "2 Thessalonians",
+    "commonName": "2 Thessalonians",
+    "order": 53,
+    "chapters": 3,
+    "testament": "NT"
+  },
+  {
+    "id": "1TI",
+    "name": "1 Timothy",
+    "commonName": "1 Timothy",
+    "order": 54,
+    "chapters": 6,
+    "testament": "NT"
+  },
+  {
+    "id": "2TI",
+    "name": "2 Timothy",
+    "commonName": "2 Timothy",
+    "order": 55,
+    "chapters": 4,
+    "testament": "NT"
+  },
+  {
+    "id": "TIT",
+    "name": "Titus",
+    "commonName": "Titus",
+    "order": 56,
+    "chapters": 3,
+    "testament": "NT"
+  },
+  {
+    "id": "PHM",
+    "name": "Philemon",
+    "commonName": "Philemon",
+    "order": 57,
+    "chapters": 1,
+    "testament": "NT"
+  },
+  {
+    "id": "HEB",
+    "name": "Hebrews",
+    "commonName": "Hebrews",
+    "order": 58,
+    "chapters": 13,
+    "testament": "NT"
+  },
+  {
+    "id": "JAS",
+    "name": "James",
+    "commonName": "James",
+    "order": 59,
+    "chapters": 5,
+    "testament": "NT"
+  },
+  {
+    "id": "1PE",
+    "name": "1 Peter",
+    "commonName": "1 Peter",
+    "order": 60,
+    "chapters": 5,
+    "testament": "NT"
+  },
+  {
+    "id": "2PE",
+    "name": "2 Peter",
+    "commonName": "2 Peter",
+    "order": 61,
+    "chapters": 3,
+    "testament": "NT"
+  },
+  {
+    "id": "1JN",
+    "name": "1 John",
+    "commonName": "1 John",
+    "order": 62,
+    "chapters": 5,
+    "testament": "NT"
+  },
+  {
+    "id": "2JN",
+    "name": "2 John",
+    "commonName": "2 John",
+    "order": 63,
+    "chapters": 1,
+    "testament": "NT"
+  },
+  {
+    "id": "3JN",
+    "name": "3 John",
+    "commonName": "3 John",
+    "order": 64,
+    "chapters": 1,
+    "testament": "NT"
+  },
+  {
+    "id": "JUD",
+    "name": "Jude",
+    "commonName": "Jude",
+    "order": 65,
+    "chapters": 1,
+    "testament": "NT"
+  },
+  {
+    "id": "REV",
+    "name": "Revelation",
+    "commonName": "Revelation",
+    "order": 66,
+    "chapters": 22,
+    "testament": "NT"
+  }
+]

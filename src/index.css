@@ -1,0 +1,68 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --cream-bg: #FAF6EE;
+    --cream-card: #FFFFFF;
+    --cream-soft: #F3ECE0;
+    --navy: #1B2A4A;
+    --navy-light: #2A3F6B;
+    --gold: #B5892D;
+    --gold-soft: #F5EBD4;
+    --ink: #231F20;
+    --ink-muted: #5C564E;
+    --border-warm: #E5DCCB;
+  }
+
+  .dark {
+    --cream-bg: #111622;
+    --cream-card: #182032;
+    --cream-soft: #1E283D;
+    --navy: #0D1320;
+    --navy-light: #243554;
+    --gold: #D4A843;
+    --gold-soft: #2A2416;
+    --ink: #EDE7DA;
+    --ink-muted: #A7A196;
+    --border-warm: #2B364D;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--cream-bg);
+    color: var(--ink);
+  }
+}
+
+.font-serif-bible {
+  font-family: 'Crimson Pro', Georgia, 'Times New Roman', serif;
+}
+
+/* Subtle custom scrollbars for horizontal timeline & drawers */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(181, 137, 45, 0.35);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(181, 137, 45, 0.6);
+}
+
+/* Leaflet overrides for clean popups */
+.leaflet-container {
+  font-family: 'Inter', sans-serif !important;
+  z-index: 10;
+}
+.leaflet-popup-content-wrapper {
+  border-radius: 12px !important;
+  box-shadow: 0 10px 30px rgba(27, 42, 74, 0.2) !important;
+}
